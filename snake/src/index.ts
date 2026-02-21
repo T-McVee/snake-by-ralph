@@ -19,6 +19,47 @@ let snake: Point[] = [
 
 let direction: Direction = 'RIGHT';
 
+// --- Keyboard input (raw mode) ---
+
+const OPPOSITES: Record<Direction, Direction> = {
+  UP: 'DOWN',
+  DOWN: 'UP',
+  LEFT: 'RIGHT',
+  RIGHT: 'LEFT',
+};
+
+process.stdin.setRawMode(true);
+process.stdin.resume();
+process.stdin.setEncoding('utf8');
+
+process.stdin.on('data', (key: string) => {
+  // Ctrl+C → exit
+  if (key === '\x03') {
+    shutdown();
+    process.exit(0);
+  }
+
+  let newDir: Direction | undefined;
+
+  // Arrow keys arrive as 3-byte escape sequences
+  if (key === '\x1b[A') newDir = 'UP';
+  else if (key === '\x1b[B') newDir = 'DOWN';
+  else if (key === '\x1b[C') newDir = 'RIGHT';
+  else if (key === '\x1b[D') newDir = 'LEFT';
+  // WASD
+  else if (key === 'w' || key === 'W') newDir = 'UP';
+  else if (key === 's' || key === 'S') newDir = 'DOWN';
+  else if (key === 'a' || key === 'A') newDir = 'LEFT';
+  else if (key === 'd' || key === 'D') newDir = 'RIGHT';
+
+  // Reject 180-degree reversals
+  if (newDir && newDir !== OPPOSITES[direction]) {
+    direction = newDir;
+  }
+});
+
+// --- Snake logic ---
+
 function moveSnake(): void {
   const head = snake[0];
   let newHead: Point;
@@ -34,7 +75,6 @@ function moveSnake(): void {
 }
 
 function renderBoard(): string {
-  // Build a grid of characters
   const grid: string[][] = Array.from({ length: BOARD_HEIGHT }, () =>
     Array(BOARD_WIDTH).fill(' ')
   );
@@ -54,16 +94,10 @@ function renderBoard(): string {
   }
 
   const lines: string[] = [];
-
-  // Top border
   lines.push('#'.repeat(BOARD_WIDTH + 2));
-
-  // Interior rows
   for (let row = 0; row < BOARD_HEIGHT; row++) {
     lines.push('#' + grid[row].join('') + '#');
   }
-
-  // Bottom border
   lines.push('#'.repeat(BOARD_WIDTH + 2));
 
   return lines.join('\n');
@@ -75,17 +109,18 @@ const interval = setInterval(() => {
   tick += 1;
   moveSnake();
 
-  // Clear screen and move cursor to top-left
   process.stdout.write('\x1b[2J\x1b[H');
-
   process.stdout.write(renderBoard());
-  process.stdout.write(`\nTick: ${tick}\n`);
+  process.stdout.write(`\nTick: ${tick}  Dir: ${direction}\n`);
 }, 150);
 
-process.on('SIGINT', () => {
+function shutdown(): void {
   clearInterval(interval);
-  // Clear screen and restore cursor
   process.stdout.write('\x1b[2J\x1b[H');
   process.stdout.write('Exiting.\n');
+}
+
+process.on('SIGINT', () => {
+  shutdown();
   process.exit(0);
 });
