@@ -19,6 +19,8 @@ let snake: Point[] = [
 
 let direction: Direction = 'RIGHT';
 let score = 0;
+let foodsEaten = 0;
+let tickDelay = 150;
 
 // --- Food ---
 
@@ -113,6 +115,10 @@ function moveSnake(): void {
     snake = [newHead, ...snake];
     food = spawnFood();
     score += 10;
+    foodsEaten += 1;
+    if (foodsEaten % 5 === 0) {
+      tickDelay = Math.max(80, tickDelay - 10);
+    }
   } else {
     // Normal move: drop tail
     snake = [newHead, ...snake.slice(0, -1)];
@@ -153,10 +159,13 @@ function renderBoard(): string {
   return lines.join('\n');
 }
 
-let tick = 0;
+let tickTimeout: ReturnType<typeof setTimeout> | null = null;
 
-const interval = setInterval(() => {
-  tick += 1;
+function scheduleTick(): void {
+  tickTimeout = setTimeout(runTick, tickDelay);
+}
+
+function runTick(): void {
   moveSnake();
 
   if (checkCollision()) {
@@ -166,11 +175,15 @@ const interval = setInterval(() => {
 
   process.stdout.write('\x1b[2J\x1b[H');
   process.stdout.write(renderBoard());
-  process.stdout.write(`\nTick: ${tick}  Dir: ${direction}\n`);
-}, 150);
+  process.stdout.write(`\nScore: ${score}  Speed: ${tickDelay}ms\n`);
+
+  scheduleTick();
+}
+
+scheduleTick();
 
 function gameOver(): void {
-  clearInterval(interval);
+  if (tickTimeout !== null) clearTimeout(tickTimeout);
   process.stdout.write('\x1b[2J\x1b[H');
   process.stdout.write('Game Over!\n');
   process.stdout.write(`Final Score: ${score}\n`);
@@ -179,7 +192,7 @@ function gameOver(): void {
 }
 
 function shutdown(): void {
-  clearInterval(interval);
+  if (tickTimeout !== null) clearTimeout(tickTimeout);
   process.stdout.write('\x1b[2J\x1b[H');
   process.stdout.write('Exiting.\n');
 }
