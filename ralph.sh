@@ -1,15 +1,25 @@
 #!/usr/bin/env bash
 # Ralph Wiggum Loop
-# Feeds PROMPT.md into Claude Code on repeat until all tasks are done.
+# Feeds PROMPT.md into Claude Code on repeat until all tasks are done or max iterations reached.
 
 set -euo pipefail
 
-echo "Starting Ralph loop. Press Ctrl+C to stop."
+MAX_ITERATIONS=${1:-20}
+iteration=0
+
+echo "Starting Ralph loop (max iterations: $MAX_ITERATIONS). Press Ctrl+C to stop."
 echo ""
 
-while :; do
-  cat PROMPT.md | claude --dangerously-skip-permissions
+while [ "$iteration" -lt "$MAX_ITERATIONS" ]; do
+  iteration=$((iteration + 1))
+  echo "=== Iteration $iteration / $MAX_ITERATIONS ==="
   echo ""
-  echo "--- loop complete, restarting ---"
+
+  cat PROMPT.md | claude --dangerously-skip-permissions
+
+  echo ""
+  echo "--- loop $iteration complete ---"
   echo ""
 done
+
+echo "Reached max iterations ($MAX_ITERATIONS). Ralph is done."

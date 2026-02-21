@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(chmod:*)",
+      "Bash(git -C /Users/tim/Documents/Codeing/Experiments/ralph-experiment init)",
+      "Bash(git -C /Users/tim/Documents/Codeing/Experiments/ralph-experiment add SPEC.md IMPLEMENTATION_PLAN.md PROMPT.md ralph.sh)",
+      "Bash(git -C /Users/tim/Documents/Codeing/Experiments/ralph-experiment commit -m \"Initial Ralph scaffolding for Snake game\")"
+    ]
+  }
+}
