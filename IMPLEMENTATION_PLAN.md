@@ -9,7 +9,7 @@ Do not work on more than one task per loop iteration.
 
 - [x] 1. Project setup — create `snake/package.json` and `snake/tsconfig.json` with correct TypeScript config; verify `npm run build` succeeds on an empty `src/index.ts`
 - [x] 2. Game loop skeleton — implement a basic tick loop in `src/index.ts` that prints "tick N" to the terminal every 150ms and exits cleanly on Ctrl+C
-- [ ] 3. Board rendering — render the 20×20 board with `#` borders to the terminal using ANSI escape codes (clear screen each tick)
+- [x] 3. Board rendering — render the 20×20 board with `#` borders to the terminal using ANSI escape codes (clear screen each tick)
 - [ ] 4. Snake data structure + movement — represent the snake as an array of `{x, y}` positions; implement directional movement each tick; render head as `@` and body as `O`
 - [ ] 5. Keyboard input — capture arrow keys (and WASD) in raw terminal mode; update snake direction without blocking the tick loop
 - [ ] 6. Food spawning — place `*` at a random empty cell on startup and whenever food is eaten; grow snake length by 1 on eating
