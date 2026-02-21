@@ -18,6 +18,7 @@ let snake: Point[] = [
 ];
 
 let direction: Direction = 'RIGHT';
+let score = 0;
 
 // --- Food ---
 
@@ -74,6 +75,26 @@ process.stdin.on('data', (key: string) => {
   }
 });
 
+// --- Collision detection ---
+
+function checkCollision(): boolean {
+  const head = snake[0];
+
+  // Wall collision
+  if (head.x < 0 || head.x >= BOARD_WIDTH || head.y < 0 || head.y >= BOARD_HEIGHT) {
+    return true;
+  }
+
+  // Self collision (head vs body segments)
+  for (let i = 1; i < snake.length; i++) {
+    if (snake[i].x === head.x && snake[i].y === head.y) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 // --- Snake logic ---
 
 function moveSnake(): void {
@@ -91,6 +112,7 @@ function moveSnake(): void {
     // Eat food: grow by keeping tail
     snake = [newHead, ...snake];
     food = spawnFood();
+    score += 10;
   } else {
     // Normal move: drop tail
     snake = [newHead, ...snake.slice(0, -1)];
@@ -137,10 +159,24 @@ const interval = setInterval(() => {
   tick += 1;
   moveSnake();
 
+  if (checkCollision()) {
+    gameOver();
+    return;
+  }
+
   process.stdout.write('\x1b[2J\x1b[H');
   process.stdout.write(renderBoard());
   process.stdout.write(`\nTick: ${tick}  Dir: ${direction}\n`);
 }, 150);
+
+function gameOver(): void {
+  clearInterval(interval);
+  process.stdout.write('\x1b[2J\x1b[H');
+  process.stdout.write('Game Over!\n');
+  process.stdout.write(`Final Score: ${score}\n`);
+  process.stdin.setRawMode(false);
+  process.stdin.pause();
+}
 
 function shutdown(): void {
   clearInterval(interval);

@@ -13,7 +13,7 @@ Do not work on more than one task per loop iteration.
 - [x] 4. Snake data structure + movement — represent the snake as an array of `{x, y}` positions; implement directional movement each tick; render head as `@` and body as `O`
 - [x] 5. Keyboard input — capture arrow keys (and WASD) in raw terminal mode; update snake direction without blocking the tick loop
 - [x] 6. Food spawning — place `*` at a random empty cell on startup and whenever food is eaten; grow snake length by 1 on eating
-- [ ] 7. Collision detection — end the game when the snake hits a wall or its own body; show "Game Over" and final score
+- [x] 7. Collision detection — end the game when the snake hits a wall or its own body; show "Game Over" and final score
 - [ ] 8. Score + speed — track score (10 pts per food); display it each tick; increase tick speed every 5 foods eaten (min 80ms)
 - [ ] 9. Play again — after game over, prompt "Play again? (y/n)"; restart or exit cleanly based on input
 - [ ] 10. Final polish — verify the full game plays correctly end-to-end; fix any rendering glitches or edge cases
