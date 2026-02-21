@@ -18,6 +18,10 @@ let snake: Point[] = [
 ];
 
 let direction: Direction = 'RIGHT';
+// Buffer the next intended direction; applied at tick time.
+// Always checked against `direction` (the last movement direction), not itself,
+// so rapid double-keypresses cannot produce a 180-degree reversal.
+let pendingDirection: Direction = 'RIGHT';
 let score = 0;
 let foodsEaten = 0;
 let tickDelay = 150;
@@ -52,6 +56,9 @@ process.stdin.setRawMode(true);
 process.stdin.resume();
 process.stdin.setEncoding('utf8');
 
+// Hide the cursor for cleaner rendering during gameplay
+process.stdout.write('\x1b[?25l');
+
 process.stdin.on('data', (key: string) => {
   // Ctrl+C → exit
   if (key === '\x03') {
@@ -83,9 +90,11 @@ process.stdin.on('data', (key: string) => {
   else if (key === 'a' || key === 'A') newDir = 'LEFT';
   else if (key === 'd' || key === 'D') newDir = 'RIGHT';
 
-  // Reject 180-degree reversals
+  // Check the new direction against `direction` (last tick's movement direction),
+  // not `pendingDirection`. This prevents two rapid keypresses from bypassing the
+  // 180-degree guard (e.g. moving RIGHT, press UP then LEFT in the same tick).
   if (newDir && newDir !== OPPOSITES[direction]) {
-    direction = newDir;
+    pendingDirection = newDir;
   }
 });
 
@@ -112,6 +121,9 @@ function checkCollision(): boolean {
 // --- Snake logic ---
 
 function moveSnake(): void {
+  // Commit the buffered direction; the 180-degree guard already ran at key-press time.
+  direction = pendingDirection;
+
   const head = snake[0];
   let newHead: Point;
 
@@ -155,7 +167,7 @@ function renderBoard(): string {
     }
   }
 
-  // Place head
+  // Place head (rendered last so it always shows on top)
   const { x, y } = snake[0];
   if (x >= 0 && x < BOARD_WIDTH && y >= 0 && y < BOARD_HEIGHT) {
     grid[y][x] = '@';
@@ -181,6 +193,11 @@ function runTick(): void {
   moveSnake();
 
   if (checkCollision()) {
+    // Render the final (death) frame so the player can see what happened,
+    // then show the game-over message below it.
+    process.stdout.write('\x1b[2J\x1b[H');
+    process.stdout.write(renderBoard());
+    process.stdout.write(`\nScore: ${score}  Speed: ${tickDelay}ms\n`);
     handleGameOver();
     return;
   }
@@ -201,25 +218,32 @@ function resetGame(): void {
     { x: 9,  y: 9 },
   ];
   direction = 'RIGHT';
+  pendingDirection = 'RIGHT';
   score = 0;
   foodsEaten = 0;
   tickDelay = 150;
   food = spawnFood();
   isGameOver = false;
+  // Clear the game-over screen immediately and hide the cursor again for gameplay
+  process.stdout.write('\x1b[?25l');
+  process.stdout.write('\x1b[2J\x1b[H');
   scheduleTick();
 }
 
 function handleGameOver(): void {
   if (tickTimeout !== null) clearTimeout(tickTimeout);
   isGameOver = true;
-  process.stdout.write('\x1b[2J\x1b[H');
-  process.stdout.write('Game Over!\n');
+  // Restore the cursor so the player can see the y/n prompt
+  process.stdout.write('\x1b[?25h');
+  process.stdout.write('\nGame Over!\n');
   process.stdout.write(`Final Score: ${score}\n`);
   process.stdout.write('\nPlay again? (y/n) ');
 }
 
 function shutdown(): void {
   if (tickTimeout !== null) clearTimeout(tickTimeout);
+  // Restore cursor before exiting
+  process.stdout.write('\x1b[?25h');
   process.stdout.write('\x1b[2J\x1b[H');
   process.stdout.write('Exiting.\n');
 }
