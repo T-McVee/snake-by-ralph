@@ -19,6 +19,22 @@ let snake: Point[] = [
 
 let direction: Direction = 'RIGHT';
 
+// --- Food ---
+
+let food: Point = spawnFood();
+
+function spawnFood(): Point {
+  while (true) {
+    const candidate: Point = {
+      x: Math.floor(Math.random() * BOARD_WIDTH),
+      y: Math.floor(Math.random() * BOARD_HEIGHT),
+    };
+    if (!snake.some(seg => seg.x === candidate.x && seg.y === candidate.y)) {
+      return candidate;
+    }
+  }
+}
+
 // --- Keyboard input (raw mode) ---
 
 const OPPOSITES: Record<Direction, Direction> = {
@@ -71,13 +87,25 @@ function moveSnake(): void {
     case 'RIGHT': newHead = { x: head.x + 1, y: head.y     }; break;
   }
 
-  snake = [newHead, ...snake.slice(0, -1)];
+  if (newHead.x === food.x && newHead.y === food.y) {
+    // Eat food: grow by keeping tail
+    snake = [newHead, ...snake];
+    food = spawnFood();
+  } else {
+    // Normal move: drop tail
+    snake = [newHead, ...snake.slice(0, -1)];
+  }
 }
 
 function renderBoard(): string {
   const grid: string[][] = Array.from({ length: BOARD_HEIGHT }, () =>
     Array(BOARD_WIDTH).fill(' ')
   );
+
+  // Place food
+  if (food.x >= 0 && food.x < BOARD_WIDTH && food.y >= 0 && food.y < BOARD_HEIGHT) {
+    grid[food.y][food.x] = '*';
+  }
 
   // Place body segments (all except head)
   for (let i = 1; i < snake.length; i++) {
