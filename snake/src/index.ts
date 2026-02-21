@@ -21,6 +21,7 @@ let direction: Direction = 'RIGHT';
 let score = 0;
 let foodsEaten = 0;
 let tickDelay = 150;
+let isGameOver = false;
 
 // --- Food ---
 
@@ -56,6 +57,17 @@ process.stdin.on('data', (key: string) => {
   if (key === '\x03') {
     shutdown();
     process.exit(0);
+  }
+
+  // Handle play-again prompt
+  if (isGameOver) {
+    if (key === 'y' || key === 'Y') {
+      resetGame();
+    } else if (key === 'n' || key === 'N') {
+      shutdown();
+      process.exit(0);
+    }
+    return;
   }
 
   let newDir: Direction | undefined;
@@ -169,7 +181,7 @@ function runTick(): void {
   moveSnake();
 
   if (checkCollision()) {
-    gameOver();
+    handleGameOver();
     return;
   }
 
@@ -182,13 +194,28 @@ function runTick(): void {
 
 scheduleTick();
 
-function gameOver(): void {
+function resetGame(): void {
+  snake = [
+    { x: 11, y: 9 },
+    { x: 10, y: 9 },
+    { x: 9,  y: 9 },
+  ];
+  direction = 'RIGHT';
+  score = 0;
+  foodsEaten = 0;
+  tickDelay = 150;
+  food = spawnFood();
+  isGameOver = false;
+  scheduleTick();
+}
+
+function handleGameOver(): void {
   if (tickTimeout !== null) clearTimeout(tickTimeout);
+  isGameOver = true;
   process.stdout.write('\x1b[2J\x1b[H');
   process.stdout.write('Game Over!\n');
   process.stdout.write(`Final Score: ${score}\n`);
-  process.stdin.setRawMode(false);
-  process.stdin.pause();
+  process.stdout.write('\nPlay again? (y/n) ');
 }
 
 function shutdown(): void {

@@ -15,5 +15,5 @@ Do not work on more than one task per loop iteration.
 - [x] 6. Food spawning — place `*` at a random empty cell on startup and whenever food is eaten; grow snake length by 1 on eating
 - [x] 7. Collision detection — end the game when the snake hits a wall or its own body; show "Game Over" and final score
 - [x] 8. Score + speed — track score (10 pts per food); display it each tick; increase tick speed every 5 foods eaten (min 80ms)
-- [ ] 9. Play again — after game over, prompt "Play again? (y/n)"; restart or exit cleanly based on input
+- [x] 9. Play again — after game over, prompt "Play again? (y/n)"; restart or exit cleanly based on input
 - [ ] 10. Final polish — verify the full game plays correctly end-to-end; fix any rendering glitches or edge cases
