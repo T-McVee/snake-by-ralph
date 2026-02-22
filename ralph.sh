@@ -15,7 +15,12 @@ while [ "$iteration" -lt "$MAX_ITERATIONS" ]; do
   echo "=== Iteration $iteration / $MAX_ITERATIONS ==="
   echo ""
 
-  cat PROMPT.md | claude --dangerously-skip-permissions
+  if ! grep -q "\- \[ \]" IMPLEMENTATION_PLAN.md; then
+    echo "All tasks complete. Ralph is done!"
+    exit 0
+  fi
+
+  claude --dangerously-skip-permissions -p "$(cat PROMPT.md)"
 
   echo ""
   echo "--- loop $iteration complete ---"
